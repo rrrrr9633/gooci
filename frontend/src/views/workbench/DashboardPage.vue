@@ -52,7 +52,7 @@ import AppMark from '../../components/AppMark.vue'
 const router = useRouter()
 const board = ref({ apps: [] })
 const todos = ref([])
-const apps = computed(() => (board.value.apps || []).filter((app) => app.hideFlag !== '1'))
+const apps = computed(() => (board.value.apps || []).filter((app) => app.hideFlag !== '1' && app.canLaunch !== false))
 const basicApps = computed(() => apps.value.filter((app) => !AI_CODES.has(app.appCode)))
 const aiApps = computed(() => apps.value.filter((app) => AI_CODES.has(app.appCode)))
 

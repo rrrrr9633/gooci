@@ -26,6 +26,10 @@ public final class AiFamily {
     private AiFamily() {
     }
 
+    public static boolean member(String code) {
+        return HUB.equals(code) || function(code);
+    }
+
     public static boolean function(String code) {
         if (code == null || code.isBlank()) {
             return false;

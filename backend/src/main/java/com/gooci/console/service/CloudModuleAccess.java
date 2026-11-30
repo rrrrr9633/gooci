@@ -5,6 +5,7 @@ import com.gooci.console.security.LoginUserHolder;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -12,7 +13,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Loads the company and account permissions for a registered deployment. */
+/** Loads AI modules for a deployment. Hub grant covers planted functions. */
 @Service
 public class CloudModuleAccess {
     private final JdbcTemplate jdbc;
@@ -29,7 +30,7 @@ public class CloudModuleAccess {
         this.jdbc = jdbc;
         this.registry = registry;
         this.localModules = Set.copyOf(Arrays.stream((localModules == null ? "" : localModules).split(","))
-                .map(String::trim).filter(code -> AiFamily.HUB.equals(code) || AiFamily.function(code)).toList());
+                .map(String::trim).filter(AiFamily::member).toList());
     }
 
     public List<String> currentAccountModules(String deploymentId) {
@@ -42,7 +43,7 @@ public class CloudModuleAccess {
 
     // Callers must derive userId from an authenticated identity, never a request field.
     List<String> accountModules(String userId, String deploymentId) {
-        return jdbc.queryForList("""
+        List<String> granted = aiCodes(jdbc.queryForList("""
                 SELECT DISTINCT o.APP_CODE FROM TM_SYS_USER u
                 JOIN TM_ENTER e ON e.ID = u.TS_ENTER_ID AND e.IS_DELETE = '0'
                 JOIN TM_CLOUD_DEPLOYMENT d ON d.TS_ENTER_ID = e.ID
@@ -51,9 +52,25 @@ public class CloudModuleAccess {
                     AND g.APP_CODE = o.APP_CODE AND g.IS_DELETE = '0'
                 WHERE u.ID = ? AND u.IS_DELETE = '0' AND d.DEPLOYMENT_ID = ?
                 ORDER BY o.APP_CODE
-                """, String.class, userId, deploymentId).stream()
-                .filter(code -> AiFamily.HUB.equals(code) || AiFamily.function(code))
-                .filter(code -> !registry.local() || localModules.isEmpty() || localModules.contains(code))
-                .toList();
+                """, String.class, userId, deploymentId));
+        if (!granted.contains(AiFamily.HUB)) {
+            return granted;
+        }
+        return aiCodes(jdbc.queryForList("""
+                SELECT DISTINCT o.APP_CODE FROM TM_SYS_USER u
+                JOIN TM_ENTER e ON e.ID = u.TS_ENTER_ID AND e.IS_DELETE = '0'
+                JOIN TM_CLOUD_DEPLOYMENT d ON d.TS_ENTER_ID = e.ID
+                JOIN TM_APP_OPEN o ON o.TS_ENTER_ID = e.ID AND o.IS_DELETE = '0' AND o.HIDE_FLAG = '0'
+                WHERE u.ID = ? AND u.IS_DELETE = '0' AND d.DEPLOYMENT_ID = ?
+                ORDER BY o.APP_CODE
+                """, String.class, userId, deploymentId));
+    }
+
+    private List<String> aiCodes(List<String> codes) {
+        Stream<String> stream = codes.stream().filter(AiFamily::member);
+        if (registry.local() && !localModules.isEmpty()) {
+            stream = stream.filter(localModules::contains);
+        }
+        return stream.toList();
     }
 }

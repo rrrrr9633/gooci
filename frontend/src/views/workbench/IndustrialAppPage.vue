@@ -112,7 +112,7 @@ const staffSlice = ref({ records: [], total: 0, pageNo: 1, pageSize: 5 })
 const shown = computed(() => {
   const apps = board.value.apps || []
   if (editing.value) return apps
-  return apps.filter((app) => app.hideFlag !== '1')
+  return apps.filter((app) => app.hideFlag !== '1' && app.canLaunch !== false)
 })
 const basicApps = computed(() => shown.value.filter((app) => !AI_CODES.has(app.appCode)))
 const aiApps = computed(() => shown.value.filter((app) => AI_CODES.has(app.appCode)))

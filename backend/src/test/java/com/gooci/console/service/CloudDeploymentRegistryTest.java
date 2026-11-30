@@ -72,6 +72,40 @@ class CloudDeploymentRegistryTest {
         }
     }
 
+    @Test
+    void hubGrantCoversOpenedAiFunctions() {
+        var database = new EmbeddedDatabaseBuilder().setType(EmbeddedDatabaseType.H2)
+                .setName(UUID.randomUUID() + ";MODE=MySQL").build();
+        try {
+            new ResourceDatabasePopulator(new ClassPathResource("db/schema.sql")).execute(database);
+            var jdbc = new JdbcTemplate(database);
+            jdbc.update("INSERT INTO TM_ENTER (ID, ENTER_CODE, ENTER_NAME) VALUES ('a', 'a', 'A')");
+            jdbc.update("INSERT INTO TM_SYS_USER (ID, LOGIN_NAME, LOGIN_PASSWORD, DISPLAY_NAME, TS_ENTER_ID) VALUES "
+                    + "('u1','u1','unused','U1','a')");
+            jdbc.update("INSERT INTO TM_APP_OPEN (ID, APP_CODE, APP_NAME, TS_ENTER_ID) VALUES "
+                    + "('o0','AI_HUB','AI中台','a'), ('o1','APP_EQKB','设备知识库','a'), ('o2','APP_APS','排程预测','a')");
+            jdbc.update("INSERT INTO TR_USER_APP_GRANT (ID, TM_SYS_USER_ID, APP_CODE, APP_NAME, TS_ENTER_ID) VALUES "
+                    + "('g1','u1','AI_HUB','AI中台','a')");
+            var registry = new CloudDeploymentRegistry(jdbc, "1.1.1.1", "cloud");
+            var a = registry.register("a", "https://1.1.1.1");
+            var access = new CloudModuleAccess(jdbc, registry);
+            assertEquals(java.util.List.of("AI_HUB", "APP_APS", "APP_EQKB"), access.accountModules("u1", a.id()));
+            var env = new org.springframework.mock.env.MockEnvironment().withProperty("GOOCI_CLOUD_DEPLOYMENT_CREDENTIAL_HASHES",
+                    "{\"" + a.id() + "\":\"" + digest("credential-a") + "\"}");
+            var launch = new CloudLaunchService(jdbc, registry, access, new com.fasterxml.jackson.databind.ObjectMapper(), env);
+            com.gooci.console.security.LoginUserHolder.setUserId("u1");
+            try {
+                var ticket = launch.issue("APP_EQKB");
+                assertEquals("APP_EQKB", launch.redeem(a.id(), "credential-a", ticket.code()).appCode());
+                assertThrows(ResponseStatusException.class, () -> launch.issue("APP_RECON"));
+            } finally {
+                com.gooci.console.security.LoginUserHolder.clear();
+            }
+        } finally {
+            database.shutdown();
+        }
+    }
+
     private void verifyLaunchCodes(JdbcTemplate jdbc, CloudDeploymentRegistry registry, CloudModuleAccess access,
             CloudDeploymentRegistry.Deployment a, CloudDeploymentRegistry.Deployment b) {
         var env = new org.springframework.mock.env.MockEnvironment().withProperty("GOOCI_CLOUD_DEPLOYMENT_CREDENTIAL_HASHES",

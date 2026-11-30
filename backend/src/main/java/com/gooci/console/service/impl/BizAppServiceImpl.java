@@ -3,7 +3,6 @@ package com.gooci.console.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.gooci.console.common.BusinessException;
 import com.gooci.console.common.AiFamily;
-import com.gooci.console.common.ExtTargetSupport;
 import com.gooci.console.domain.AppOpen;
 import com.gooci.console.domain.AppRole;
 import com.gooci.console.domain.SysUser;
@@ -19,13 +18,14 @@ import com.gooci.console.web.dto.BizAppHideItem;
 import com.gooci.console.web.dto.BizAppTileView;
 import com.gooci.console.web.dto.SaveBizAppAdminCommand;
 import com.gooci.console.web.dto.SaveBizAppHideCommand;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -152,6 +152,8 @@ public class BizAppServiceImpl implements BizAppService {
     }
 
     private BizAppBoardView toBoard(List<AppOpen> portal) {
+        Set<String> aiGrants = currentAiGrants();
+        boolean hub = aiGrants.contains(AiFamily.HUB);
         BizAppBoardView board = new BizAppBoardView();
         for (AppOpen open : portal) {
             BizAppTileView tile = new BizAppTileView();
@@ -160,9 +162,36 @@ public class BizAppServiceImpl implements BizAppService {
             tile.setEntryPath(open.getEntryPath());
             tile.setPublicUrl(launchTargets.resolve(open.getAppCode(), open.getTargetUrl()));
             tile.setHideFlag("1".equals(open.getHideFlag()) ? "1" : "0");
+            tile.setCanLaunch(canLaunch(open.getAppCode(), hub, aiGrants));
             board.getApps().add(tile);
         }
         return board;
+    }
+
+    private static boolean canLaunch(String appCode, boolean hub, Set<String> aiGrants) {
+        if (!AiFamily.member(appCode)) {
+            return true;
+        }
+        return hub || aiGrants.contains(appCode);
+    }
+
+    private Set<String> currentAiGrants() {
+        if (LoginUserHolder.ops()) {
+            return Set.of();
+        }
+        String userId = LoginUserHolder.getUserId();
+        if (userId == null || userId.isBlank()) {
+            return Set.of();
+        }
+        List<UserAppGrant> rows = userAppGrantMapper.selectList(new LambdaQueryWrapper<UserAppGrant>()
+                .eq(UserAppGrant::getTmSysUserId, userId));
+        Set<String> codes = new HashSet<>();
+        for (UserAppGrant row : rows) {
+            if (AiFamily.member(row.getAppCode())) {
+                codes.add(row.getAppCode());
+            }
+        }
+        return codes;
     }
 
     private String mergeRole(String current, String roleName) {

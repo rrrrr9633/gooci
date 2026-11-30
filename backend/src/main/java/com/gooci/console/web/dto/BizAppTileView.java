@@ -22,4 +22,7 @@ public class BizAppTileView {
     private String publicUrl;
 
     private String hideFlag;
+
+    /** 首页砖块：没中台授权的 AI 功能不摆出来。配置入口仍返回。 */
+    private Boolean canLaunch;
 }
