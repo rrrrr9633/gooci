@@ -22,4 +22,5 @@ backend/data/
 ._.*
 ._*
 deepseek-harness/
+dist-handover/
 

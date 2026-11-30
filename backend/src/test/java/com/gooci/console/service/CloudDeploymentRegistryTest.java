@@ -93,10 +93,15 @@ class CloudDeploymentRegistryTest {
             var env = new org.springframework.mock.env.MockEnvironment().withProperty("GOOCI_CLOUD_DEPLOYMENT_CREDENTIAL_HASHES",
                     "{\"" + a.id() + "\":\"" + digest("credential-a") + "\"}");
             var launch = new CloudLaunchService(jdbc, registry, access, new com.fasterxml.jackson.databind.ObjectMapper(), env);
+            assertEquals(java.util.List.of("AI_HUB", "APP_APS", "APP_EQKB"),
+                    launch.snapshot(a.id(), "credential-a", "u1").modules());
+            jdbc.update("UPDATE TM_APP_OPEN SET HIDE_FLAG = '1' WHERE ID = 'o1'");
+            assertEquals(java.util.List.of("AI_HUB", "APP_APS"), launch.snapshot(a.id(), "credential-a", "u1").modules());
             com.gooci.console.security.LoginUserHolder.setUserId("u1");
             try {
-                var ticket = launch.issue("APP_EQKB");
-                assertEquals("APP_EQKB", launch.redeem(a.id(), "credential-a", ticket.code()).appCode());
+                var ticket = launch.issue("APP_APS");
+                assertEquals("APP_APS", launch.redeem(a.id(), "credential-a", ticket.code()).appCode());
+                assertThrows(ResponseStatusException.class, () -> launch.issue("APP_EQKB"));
                 assertThrows(ResponseStatusException.class, () -> launch.issue("APP_RECON"));
             } finally {
                 com.gooci.console.security.LoginUserHolder.clear();

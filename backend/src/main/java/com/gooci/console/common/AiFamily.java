@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * @ClassName AiFamily
- * @Description AI 功能共用一条中台门口。工作台砖块带 fn 直达，中台内目录统一开放
+ * @Description AI 功能共用一条中台门口。工作台砖块带 fn 直达，中台目录跟随对客可见
  * @author GooCi
  * @date 2026-03-26
  */

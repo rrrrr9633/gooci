@@ -50,6 +50,7 @@ public class CloudLaunchService {
 
     public record Launch(String publicOrigin, String code) {}
     public record Identity(String userId, String appCode, List<String> modules) {}
+    public record Access(String userId, List<String> modules) {}
     private record Ticket(String userId, String appCode, long expiresAt) {}
 
     @Transactional
@@ -77,15 +78,16 @@ public class CloudLaunchService {
         return new Launch(origin, code);
     }
 
+    public Access snapshot(String deploymentId, String credential, String userId) {
+        authenticateDeployment(deploymentId, credential);
+        if (userId == null || userId.isBlank() || userId.length() > 128) throw forbidden();
+        return new Access(userId, access.accountModules(userId, deploymentId));
+    }
+
     @Transactional
     public Identity redeem(String deploymentId, String credential, String code) {
-        if (!registry.available() && !registry.local()) throw missing();
-        String expected = registry.available() ? credentialHashes.get(deploymentId)
-                : registry.local() && !localCredential.isBlank() ? hash(localCredential) : null;
-        if (expected == null || credential == null || credential.length() > 256
-                || !MessageDigest.isEqual(expected.getBytes(StandardCharsets.US_ASCII),
-                        hash(credential).getBytes(StandardCharsets.US_ASCII))
-                || code == null || !code.matches("[A-Za-z0-9_-]{43}")) throw forbidden();
+        authenticateDeployment(deploymentId, credential);
+        if (code == null || !code.matches("[A-Za-z0-9_-]{43}")) throw forbidden();
         String digest = hash(code);
         var tickets = jdbc.query("""
                 SELECT TM_SYS_USER_ID, APP_CODE, EXPIRES_AT FROM TR_CLOUD_LAUNCH
@@ -98,6 +100,15 @@ public class CloudLaunchService {
         if (!modules.contains(ticket.appCode())) throw forbidden();
         if (jdbc.update("DELETE FROM TR_CLOUD_LAUNCH WHERE CODE_HASH = ?", digest) != 1) throw forbidden();
         return new Identity(ticket.userId(), ticket.appCode(), modules);
+    }
+
+    private void authenticateDeployment(String deploymentId, String credential) {
+        if (!registry.available() && !registry.local()) throw missing();
+        String expected = registry.available() ? credentialHashes.get(deploymentId)
+                : registry.local() && !localCredential.isBlank() ? hash(localCredential) : null;
+        if (expected == null || credential == null || credential.length() > 256
+                || !MessageDigest.isEqual(expected.getBytes(StandardCharsets.US_ASCII),
+                        hash(credential).getBytes(StandardCharsets.US_ASCII))) throw forbidden();
     }
 
     private static String hash(String value) {
