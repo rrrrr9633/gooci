@@ -26,7 +26,16 @@ function openHref(href, replace) {
   return true
 }
 
+async function rememberHubActor() {
+  try {
+    await http.post('/console/ai/enter')
+  } catch {
+    /* 没记下人时延伟走演示人，不挡打开中台 */
+  }
+}
+
 export async function openAiLaunch(appCode, replace = false, fallbackUrl = '') {
+  await rememberHubActor()
   const tab = replace ? null : window.open('about:blank', '_blank')
   if (!replace && !tab) {
     ElMessage.warning('浏览器拦截了新页面，请允许此站点弹出窗口')

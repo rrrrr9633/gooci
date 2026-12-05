@@ -36,6 +36,7 @@ gooci:
   yanwei-base-url: ${GOOCI_YANWEI_BASE_URL:http://127.0.0.1:15214}
   yanwei-api-url: ${GOOCI_YANWEI_API_URL:http://127.0.0.1:17888}
   yanwei-launch-secret: ${GOOCI_YANWEI_LAUNCH_SECRET:yanwei-dev-handoff}
+  ai-hub-home: "${GOOCI_AI_HUB_HOME:${user.home}/Desktop/gooci/tenants/yanwei-demo}"
   seed-demo-modules: false
   ext-allow-hosts: ${GOOCI_EXT_ALLOW_HOSTS:}
   ext-public-https-only: ${GOOCI_EXT_PUBLIC_HTTPS_ONLY:true}

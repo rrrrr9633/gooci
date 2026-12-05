@@ -39,6 +39,12 @@ public class AiHubController {
         return ApiResult.ok(aiHubService.load());
     }
 
+    @PostMapping("/enter")
+    public ApiResult<Void> enter() {
+        aiHubService.enter();
+        return ApiResult.ok(null);
+    }
+
     @GetMapping("/packs")
     public ApiResult<List<AiPackView>> packs() {
         return ApiResult.ok(aiPackBus.packs());

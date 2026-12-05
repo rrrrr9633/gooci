@@ -37,6 +37,7 @@ public class AiPackBus {
     private final SysUserMapper sysUserMapper;
     private final AppOpenMapper appOpenMapper;
     private final ModuleHandoffService handoff;
+    private final HubActorGate hubActor;
     private final ObjectMapper mapper;
     private final String yanweiApiOrigin;
     private final HttpClient http = HttpClient.newBuilder()
@@ -47,11 +48,13 @@ public class AiPackBus {
             SysUserMapper sysUserMapper,
             AppOpenMapper appOpenMapper,
             ModuleHandoffService handoff,
+            HubActorGate hubActor,
             ObjectMapper mapper,
             @Value("${gooci.yanwei-api-url:http://127.0.0.1:17888}") String yanweiApiUrl) {
         this.sysUserMapper = sysUserMapper;
         this.appOpenMapper = appOpenMapper;
         this.handoff = handoff;
+        this.hubActor = hubActor;
         this.mapper = mapper;
         this.yanweiApiOrigin = YanweiApps.origin(yanweiApiUrl);
     }
@@ -123,7 +126,14 @@ public class AiPackBus {
 
     private String handoffTicket(String appCode) {
         if (!YanweiApps.member(appCode)) return null;
-        return handoff.ticket(appCode);
+        try {
+            String live = handoff.ticket(appCode);
+            if (live != null && !live.isBlank()) return live;
+        } catch (BusinessException ignored) {
+            /* 中台会话没有工作台登录时不拦，改用进中台时记下的人 */
+        }
+        String planted = hubActor.token();
+        return planted == null || planted.isBlank() ? null : planted;
     }
 
     private JsonNode call(AppOpen row, String method, String path, Map<String, Object> body, String ticket) {

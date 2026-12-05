@@ -1,0 +1,3 @@
+# 客户中台：禁止用本机文件夹选择器另挂工作区。
+- id: directory-picker
+  disabled: true

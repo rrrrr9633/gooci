@@ -25,16 +25,18 @@ public class CloudLaunchService {
     private final JdbcTemplate jdbc;
     private final CloudDeploymentRegistry registry;
     private final CloudModuleAccess access;
+    private final HubActorGate hubActor;
     private final Map<String, String> credentialHashes;
     private final String localCredential;
     private final Clock clock = Clock.systemUTC();
 
     public CloudLaunchService(JdbcTemplate jdbc, CloudDeploymentRegistry registry, CloudModuleAccess access,
-            ObjectMapper mapper, Environment environment) {
+            HubActorGate hubActor, ObjectMapper mapper, Environment environment) {
         String configured = environment.getProperty("GOOCI_CLOUD_DEPLOYMENT_CREDENTIAL_HASHES", "{}");
         this.jdbc = jdbc;
         this.registry = registry;
         this.access = access;
+        this.hubActor = hubActor;
         this.localCredential = environment.getProperty("GOOCI_LOCAL_DEPLOYMENT_CREDENTIAL", "");
         try {
             credentialHashes = configured.isBlank() ? Map.of()
@@ -58,6 +60,7 @@ public class CloudLaunchService {
         if (!registry.available() && !registry.local()) throw missing();
         String userId = LoginUserHolder.getUserId();
         if (LoginUserHolder.ops() || userId == null || userId.isBlank()) throw forbidden();
+        if (hubActor != null) hubActor.plant(userId, appCode);
         var enterprise = jdbc.query("SELECT TS_ENTER_ID FROM TM_SYS_USER WHERE ID = ? AND IS_DELETE = '0'",
                 (rs, row) -> rs.getString(1), userId);
         if (enterprise.isEmpty() || enterprise.getFirst() == null) throw forbidden();

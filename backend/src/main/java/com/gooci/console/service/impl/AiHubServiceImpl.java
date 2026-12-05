@@ -10,6 +10,7 @@ import com.gooci.console.mapper.AppOpenMapper;
 import com.gooci.console.mapper.SysUserMapper;
 import com.gooci.console.security.LoginUserHolder;
 import com.gooci.console.service.AiHubService;
+import com.gooci.console.service.HubActorGate;
 import com.gooci.console.web.dto.AiHubCatalogItem;
 import com.gooci.console.web.dto.AiHubView;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,23 +29,33 @@ public class AiHubServiceImpl implements AiHubService {
 
     private final SysUserMapper sysUserMapper;
     private final AppOpenMapper appOpenMapper;
+    private final HubActorGate hubActor;
     private final boolean aiHubLocalForward;
     private final ExtTargetSupport.Policy targetPolicy;
 
     public AiHubServiceImpl(
             SysUserMapper sysUserMapper,
             AppOpenMapper appOpenMapper,
+            HubActorGate hubActor,
             @Value("${gooci.ext-allow-hosts:}") String allowHosts,
             @Value("${gooci.ext-public-https-only:true}") boolean publicHttpsOnly,
             @Value("${gooci.ai-hub-local-forward:false}") boolean aiHubLocalForward) {
         this.sysUserMapper = sysUserMapper;
         this.appOpenMapper = appOpenMapper;
+        this.hubActor = hubActor;
         this.aiHubLocalForward = aiHubLocalForward;
         this.targetPolicy = ExtTargetSupport.policy(allowHosts, publicHttpsOnly);
     }
 
     @Override
+    public void enter() {
+        if (LoginUserHolder.ops()) return;
+        hubActor.plant(LoginUserHolder.getUserId(), APP_CODE);
+    }
+
+    @Override
     public AiHubView load() {
+        enter();
         String enterId = requireEnterId();
         AppOpen hub = appOpenMapper.selectOne(new LambdaQueryWrapper<AppOpen>()
                 .eq(AppOpen::getTsEnterId, enterId)

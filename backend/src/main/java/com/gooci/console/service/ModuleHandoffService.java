@@ -48,24 +48,29 @@ public class ModuleHandoffService {
         return new Launch(origin + "/?entry=" + entry + "&handoff=" + ticket(appCode), entry);
     }
 
-    /** 给模块总线带头，不拼浏览器地址。 */
+    /** 给模块总线带头，不拼浏览器地址。中台工具层没有登录时交空白票，延伟走演示人。 */
     public String ticket(String appCode) {
-        String entry = YanweiApps.entryOf(appCode);
-        if (entry == null) throw new BusinessException("不是延伟入口");
-        if (secret.isBlank()) throw new BusinessException("未配置跳转密钥");
+        if (LoginUserHolder.ops()) return "";
         String userId = LoginUserHolder.getUserId();
-        if (LoginUserHolder.ops() || userId == null || userId.isBlank()) {
-            throw new BusinessException("请用企业账号从工作台进入");
-        }
+        if (userId == null || userId.isBlank()) return "";
+        return ticketForUser(userId, appCode);
+    }
+
+    /** 企业账号点进中台时记下这个人。AI_HUB 没有延伟页码，entry 记 hub。 */
+    public String ticketForUser(String userId, String appCode) {
+        if (secret.isBlank() || userId == null || userId.isBlank()) return "";
+        String code = appCode == null ? "" : appCode.trim();
+        String entry = YanweiApps.entryOf(code);
+        if (entry == null) entry = "hub";
         SysUser user = sysUserMapper.selectById(userId);
-        if (user == null) throw new BusinessException("账号不存在");
+        if (user == null) return "";
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("uid", user.getId());
         payload.put("name", nz(user.getDisplayName(), "未命名"));
         payload.put("mobile", nz(user.getMobile(), ""));
         payload.put("title", first(user.getJobName(), user.getRoleName(), "员工"));
         payload.put("enterId", nz(user.getTsEnterId(), ""));
-        payload.put("app", appCode.trim());
+        payload.put("app", code.isBlank() ? "AI_HUB" : code);
         payload.put("entry", entry);
         payload.put("exp", Instant.now().getEpochSecond() + 12 * 3600);
         return sign(payload);

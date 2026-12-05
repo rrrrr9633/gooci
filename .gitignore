@@ -18,6 +18,7 @@ backend/data/
 .env.local
 .env.production
 .local-dev-backup/
+tenants/
 .DS_Store
 ._.*
 ._*

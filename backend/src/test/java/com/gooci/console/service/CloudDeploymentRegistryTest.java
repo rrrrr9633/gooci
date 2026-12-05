@@ -92,7 +92,7 @@ class CloudDeploymentRegistryTest {
             assertEquals(java.util.List.of("AI_HUB", "APP_APS", "APP_EQKB"), access.accountModules("u1", a.id()));
             var env = new org.springframework.mock.env.MockEnvironment().withProperty("GOOCI_CLOUD_DEPLOYMENT_CREDENTIAL_HASHES",
                     "{\"" + a.id() + "\":\"" + digest("credential-a") + "\"}");
-            var launch = new CloudLaunchService(jdbc, registry, access, new com.fasterxml.jackson.databind.ObjectMapper(), env);
+            var launch = new CloudLaunchService(jdbc, registry, access, null, new com.fasterxml.jackson.databind.ObjectMapper(), env);
             assertEquals(java.util.List.of("AI_HUB", "APP_APS", "APP_EQKB"),
                     launch.snapshot(a.id(), "credential-a", "u1").modules());
             jdbc.update("UPDATE TM_APP_OPEN SET HIDE_FLAG = '1' WHERE ID = 'o1'");
@@ -115,7 +115,7 @@ class CloudDeploymentRegistryTest {
             CloudDeploymentRegistry.Deployment a, CloudDeploymentRegistry.Deployment b) {
         var env = new org.springframework.mock.env.MockEnvironment().withProperty("GOOCI_CLOUD_DEPLOYMENT_CREDENTIAL_HASHES",
                 "{\"" + a.id() + "\":\"" + digest("credential-a") + "\",\"" + b.id() + "\":\"" + digest("credential-b") + "\"}");
-        var launch = new CloudLaunchService(jdbc, registry, access, new com.fasterxml.jackson.databind.ObjectMapper(), env);
+        var launch = new CloudLaunchService(jdbc, registry, access, null, new com.fasterxml.jackson.databind.ObjectMapper(), env);
         com.gooci.console.security.LoginUserHolder.setUserId("u1");
         try {
             assertThrows(ResponseStatusException.class, () -> launch.issue("APP_APS"));
@@ -169,7 +169,7 @@ class CloudDeploymentRegistryTest {
             var access = new CloudModuleAccess(jdbc, registry);
             var env = new org.springframework.mock.env.MockEnvironment()
                     .withProperty("GOOCI_LOCAL_DEPLOYMENT_CREDENTIAL", "local-secret");
-            var launch = new CloudLaunchService(jdbc, registry, access, new com.fasterxml.jackson.databind.ObjectMapper(), env);
+            var launch = new CloudLaunchService(jdbc, registry, access, null, new com.fasterxml.jackson.databind.ObjectMapper(), env);
             com.gooci.console.security.LoginUserHolder.setUserId("u1");
             try {
                 var ticket = launch.issue("AI_HUB");
@@ -178,7 +178,7 @@ class CloudDeploymentRegistryTest {
             } finally {
                 com.gooci.console.security.LoginUserHolder.clear();
             }
-            var missing = new CloudLaunchService(jdbc, registry, access, new com.fasterxml.jackson.databind.ObjectMapper(),
+            var missing = new CloudLaunchService(jdbc, registry, access, null, new com.fasterxml.jackson.databind.ObjectMapper(),
                     new org.springframework.mock.env.MockEnvironment());
             com.gooci.console.security.LoginUserHolder.setUserId("u1");
             try {

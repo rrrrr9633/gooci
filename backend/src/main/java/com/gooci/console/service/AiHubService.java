@@ -11,4 +11,7 @@ import com.gooci.console.web.dto.AiHubView;
 public interface AiHubService {
 
     AiHubView load();
+
+    /** 企业账号点进中台：记下这个人，后面查延伟不再要登录。 */
+    void enter();
 }
