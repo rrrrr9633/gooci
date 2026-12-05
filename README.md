@@ -33,7 +33,7 @@ npm install && npm run dev
 
 - 官网：http://127.0.0.1:5173/
 - 演示账号：`admin` / `GooCi@2026`
-- 模块下一跳必须是允许名单内的公网 https，由门口 `/ext/{appCode}` 转发。AI 功能共用 `AI_HUB`，界面是 gooci-harness 的 `dsh web`，不是控制台页面。现在同机转到 `127.0.0.1:3080`，`GOOCI_AI_HUB_LOCAL_FORWARD=true` 只放行这一条。以后 harness 挪走，关掉该开关，下一跳改为那台机器的公网 https。
+- 模块下一跳首选同机 `http://127.0.0.1:端口`，由门口 `/ext/{appCode}` 转发；公网 https 最次。AI 功能共用 `AI_HUB`，界面是 gooci-harness 的 `dsh web`（本机 `127.0.0.1:8888`），不是控制台页面。
 - 接口文档：打开 `docs/index.html`（Markdown 原稿仍在同目录）
 
 ### 可选：Docker MySQL

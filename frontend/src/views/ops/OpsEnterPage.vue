@@ -9,19 +9,21 @@
           <el-button native-type="submit" type="primary" :loading="savingDeployment"
             :disabled="!deploymentLoaded || !publicOrigin.trim()">保存部署地址</el-button>
         </el-form-item>
-        <p class="ops-lead">仅谷器运营人员可配置。使用允许名单内的公网 HTTPS 根地址；同一公司的账号共用此部署。</p>
+        <p class="ops-lead">仅谷器运营人员可配置。首选本机入口；公网 HTTPS 根地址是最次选择。同一公司的账号共用此部署。</p>
         <p v-if="deploymentLoaded">{{ savedOrigin ? `已登记：${savedOrigin}` : '尚未登记' }}</p>
         <p v-else-if="deploymentLoadFailed">部署地址读取失败，请刷新后重试。</p>
       </el-form>
     </section>
     <p class="ops-lead">
-      下方是当前环境的模块开通和目标配置，不会同步到其他环境。延伟四小系统填本机
-      <code>http://127.0.0.1:15214</code> 加 <code>?entry=</code> 即可，不要填「模块公网主机」。售后、轻工单那些行先空着。AI 系列走员工账号绑定入口。探活「可达」只表示工作台服务能连到目标。
+      下方是当前环境的模块开通和目标配置，不会同步到其他环境。首选本机
+      <code>http://127.0.0.1:端口</code>。延伟四小系统填
+      <code>http://127.0.0.1:15214</code> 加 <code>?entry=</code>。AI 中台填
+      <code>http://127.0.0.1:8888</code>。公网地址只作最次选择。探活「可达」只表示工作台服务能连到目标。
     </p>
     <div class="ops-toolbar">
       <el-button type="primary" @click="openImplant">植入模块</el-button>
       <el-button @click="fillYanweiLocal">填入延伟本机</el-button>
-      <el-button :disabled="!selectedRows.length" @click="openBatchTarget">批量填入公网地址</el-button>
+      <el-button :disabled="!selectedRows.length" @click="openBatchTarget">批量填入公网（最次）</el-button>
     </div>
     <el-table :key="route.params.id" :data="rows" row-key="appCode" stripe @selection-change="selectedRows = $event">
       <el-table-column type="selection" width="48" reserve-selection />
@@ -66,8 +68,8 @@
         <el-form-item label="模块名称">
           <el-input v-model="form.appName" placeholder="对客显示名" />
         </el-form-item>
-        <el-form-item label="公网目标">
-          <el-input v-model="form.targetUrl" placeholder="https://模块公网主机" />
+        <el-form-item label="下一跳">
+          <el-input v-model="form.targetUrl" placeholder="http://127.0.0.1:端口，公网最次" />
         </el-form-item>
         <el-form-item label="入口路径">
           <el-input v-model="form.entryPath" placeholder="空则 /workbench/ext/代码" />
@@ -78,7 +80,7 @@
         <el-button type="primary" @click="implant">写入开通</el-button>
       </template>
     </el-dialog>
-    <el-dialog v-model="batchTargetOpen" title="批量填入公网地址" width="min(420px, 92vw)">
+    <el-dialog v-model="batchTargetOpen" title="批量填入公网地址（最次）" width="min(420px, 92vw)">
       <el-form label-width="84px" @submit.prevent="applyBatchTarget">
         <el-form-item label="公网地址">
           <el-input v-model.trim="batchHost" placeholder="公网 IP 或域名，不带端口" />
@@ -119,7 +121,7 @@ const YANWEI_LOCAL = {
 }
 
 function targetPlaceholder(row) {
-  return YANWEI_LOCAL[row.appCode] || 'https://模块公网主机'
+  return YANWEI_LOCAL[row.appCode] || (row.appCode === 'AI_HUB' ? 'http://127.0.0.1:8888' : 'http://127.0.0.1:端口')
 }
 
 function fillYanweiLocal() {

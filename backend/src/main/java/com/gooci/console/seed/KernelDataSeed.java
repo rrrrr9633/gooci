@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.gooci.console.common.AiFamily;
 import com.gooci.console.common.ExtTargetSupport;
-import com.gooci.console.common.YanweiApps;
+import com.gooci.console.common.LocalInstallOrigin;
 import com.gooci.console.domain.AppOpen;
 import com.gooci.console.domain.AppRole;
 import com.gooci.console.domain.DeptRecord;
@@ -147,7 +147,6 @@ public class KernelDataSeed implements ApplicationRunner {
         ensureDepts(enterId, userId);
         ensureAppCatalog(enterId, userId);
         ensureSoftwareApps(userId);
-        retireLocalHops();
         ensureYanweiApps(userId);
         bindAiHub(userId);
         placeAiFunctions(userId);
@@ -350,24 +349,10 @@ public class KernelDataSeed implements ApplicationRunner {
         }
     }
 
-    private void retireLocalHops() {
-        List<AppOpen> opens = appOpenMapper.selectList(null);
-        for (AppOpen open : opens) {
-            if (YanweiApps.member(open.getAppCode())) {
-                continue;
-            }
-            if (!ExtTargetSupport.retiredLocalHop(open.getTargetUrl())) {
-                continue;
-            }
-            open.setTargetUrl("");
-            appOpenMapper.updateById(open);
-        }
-    }
-
     private void bindAiHub(String operatorId) {
         String raw = aiHubUrl == null ? "" : aiHubUrl.trim();
         if (raw.isBlank() && aiHubLocalForward) {
-            raw = "http://127.0.0.1:3080";
+            raw = LocalInstallOrigin.DEFAULT;
         }
         String target = null;
         if (!raw.isBlank() && ExtTargetSupport.denyReason(raw, targetPolicy, aiHubLocalForward) == null) {

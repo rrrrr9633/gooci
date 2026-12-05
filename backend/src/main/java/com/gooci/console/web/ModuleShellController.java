@@ -3,7 +3,6 @@ package com.gooci.console.web;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.gooci.console.common.AiFamily;
 import com.gooci.console.common.ExtTargetSupport;
-import com.gooci.console.common.YanweiApps;
 import com.gooci.console.domain.AppOpen;
 import com.gooci.console.mapper.AppOpenMapper;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,7 +34,7 @@ import java.util.regex.Pattern;
 
 /**
  * @ClassName ModuleShellController
- * @Description 外接模块同域入口。浏览器只访问 /ext/{appCode}/** ，网关转到 TARGET_URL
+ * @Description 外接模块同域入口。浏览器访问 /ext/{appCode}/** ，网关转到 TARGET_URL（本机优先）
  * @author GooCi
  * @date 2026-03-26
  */
@@ -167,11 +166,7 @@ public class ModuleShellController {
     }
 
     private boolean localForward(AppOpen open) {
-        if (open == null) {
-            return false;
-        }
-        return YanweiApps.member(open.getAppCode())
-                || (aiHubLocalForward && AiFamily.HUB.equals(open.getAppCode()));
+        return open != null;
     }
 
     private void copyInbound(HttpServletRequest inbound, HttpRequest.Builder builder) {

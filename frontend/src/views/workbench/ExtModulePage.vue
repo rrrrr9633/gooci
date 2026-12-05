@@ -54,7 +54,7 @@ async function load() {
   }
   const app = (board.value.apps || []).find((item) => item.appCode === appCode.value)
   if (!openPublicModule(app?.publicUrl, '', true)) {
-    hub.value = { error: '独立模块公网地址尚未配置' }
+    hub.value = { error: '独立模块入口尚未配置' }
   }
 }
 

@@ -53,19 +53,19 @@ export async function openAiLaunch(appCode, replace = false, fallbackUrl = '') {
 
 export function openPublicModule(url, fn = '', replace = false) {
   if (!url) {
-    ElMessage.warning('当前环境中的此模块没有可用的公网入口。')
+    ElMessage.warning('当前环境中的此模块没有可用入口。')
     return false
   }
   let target
   try {
     target = new URL(url)
   } catch {
-    ElMessage.error('模块公网入口配置无效')
+    ElMessage.error('模块入口配置无效')
     return false
   }
   const localHttp = target.protocol === 'http:' && ['localhost', '127.0.0.1', '::1'].includes(target.hostname)
   if ((!localHttp && target.protocol !== 'https:') || target.username || target.password) {
-    ElMessage.error('模块公网入口必须是 HTTPS URL')
+    ElMessage.error('模块入口必须是本机 http 或公网 HTTPS')
     return false
   }
   if (fn) target.searchParams.set('fn', fn)

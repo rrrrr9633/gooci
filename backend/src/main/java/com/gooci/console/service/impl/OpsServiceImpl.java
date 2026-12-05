@@ -1,10 +1,8 @@
 package com.gooci.console.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.gooci.console.common.AiFamily;
 import com.gooci.console.common.BusinessException;
 import com.gooci.console.common.ExtTargetSupport;
-import com.gooci.console.common.YanweiApps;
 import com.gooci.console.domain.AppOpen;
 import com.gooci.console.domain.EnterRecord;
 import com.gooci.console.domain.OpsUser;
@@ -328,11 +326,11 @@ public class OpsServiceImpl implements OpsService {
     }
 
     private boolean localForward(AppOpen open) {
-        return open != null && localForwardCode(open.getAppCode());
+        return true;
     }
 
     private boolean localForwardCode(String appCode) {
-        return YanweiApps.member(appCode) || (aiHubLocalForward && AiFamily.HUB.equals(appCode));
+        return true;
     }
 
     private boolean hasPending(String status, String remark) {

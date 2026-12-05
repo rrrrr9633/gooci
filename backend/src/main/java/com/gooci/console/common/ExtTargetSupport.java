@@ -14,7 +14,7 @@ import java.util.Set;
 
 /**
  * @ClassName ExtTargetSupport
- * @Description 外接模块下一跳只允许允许名单内的公网 https。本机回环和内网地址已停用。测试档仅 AI 中台可转发到回环 http(s)
+ * @Description 外接模块下一跳：同机回环优先，允许名单公网 https 最次。
  * @author GooCi
  * @date 2026-03-26
  */
@@ -68,21 +68,7 @@ public final class ExtTargetSupport {
     }
 
     public static boolean retiredLocalHop(String targetUrl) {
-        if (targetUrl == null || targetUrl.isBlank()) {
-            return false;
-        }
-        URI uri;
-        try {
-            uri = URI.create(targetUrl.trim());
-        } catch (IllegalArgumentException ex) {
-            return true;
-        }
-        String scheme = uri.getScheme();
-        if (scheme == null || "http".equalsIgnoreCase(scheme)) {
-            return true;
-        }
-        String host = uri.getHost();
-        return host == null || host.isBlank() || localName(host) || privateLiteral(host);
+        return false;
     }
 
     public static String denyReason(String targetUrl, Policy policy) {
@@ -100,6 +86,9 @@ public final class ExtTargetSupport {
             return "目标地址不是合法 URL";
         }
         Policy gate = policy == null ? ExtTargetSupport.policy("", true) : policy;
+        if (loopbackUrl(uri)) {
+            return null;
+        }
         if (!gate.publicHttpsOnly()) {
             String scheme = uri.getScheme();
             String host = uri.getHost();
@@ -108,19 +97,16 @@ public final class ExtTargetSupport {
                 return null;
             }
         }
-        if (hubLocalForward && loopbackUrl(uri)) {
-            return null;
-        }
         String scheme = uri.getScheme();
         if (!"https".equalsIgnoreCase(scheme)) {
-            return "已停用本机连接，下一跳必须是公网 https";
+            return "非本机下一跳必须是允许名单内的公网 https";
         }
         String host = uri.getHost();
         if (host == null || host.isBlank()) {
             return "目标地址缺少主机";
         }
         if (localName(host) || privateLiteral(host)) {
-            return "已停用本机和内网下一跳，请改到其他云服务器的公网 https";
+            return "内网地址不是首选；请改本机回环，或作为最次选择填写允许名单公网 https";
         }
         String key = host.toLowerCase(Locale.ROOT);
         if (gate.allowHosts().isEmpty() || !gate.allowHosts().contains(key)) {
@@ -165,10 +151,11 @@ public final class ExtTargetSupport {
         if (port < 0) {
             port = "http".equalsIgnoreCase(uri.getScheme()) ? 80 : 443;
         }
-        boolean loopback = hubLocalForward && loopbackUrl(uri);
+        boolean loopback = loopbackUrl(uri);
+        Policy gate = policy == null ? ExtTargetSupport.policy("", true) : policy;
         try {
             InetAddress address = InetAddress.getByName(host);
-            if (!loopback && !publicAddress(address)) {
+            if (!loopback && gate.publicHttpsOnly() && !publicAddress(address)) {
                 return new Probe("down", "下一跳解析到非公网地址");
             }
             try (Socket socket = new Socket()) {

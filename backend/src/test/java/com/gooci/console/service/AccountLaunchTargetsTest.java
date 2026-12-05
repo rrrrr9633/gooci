@@ -9,23 +9,26 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class AccountLaunchTargetsTest {
     @Test
-    void localDeliveryDoesNotPublishLegacyAccountOrEnterpriseTargets() {
-        String target = "https://1.1.1.1/";
-        MockEnvironment env = new MockEnvironment().withProperty(
-                "GOOCI_ACCOUNT_LAUNCH_TARGETS", "{\"employee\":{\"AI_HUB\":\"" + target + "\"}}");
+    void prefersLoopbackAndFallsBackToPublicHttps() {
+        String publicTarget = "https://1.1.1.1/";
+        MockEnvironment env = new MockEnvironment()
+                .withProperty("GOOCI_ACCOUNT_LAUNCH_TARGETS", "{\"employee\":{\"EXT_PDM\":\"" + publicTarget + "\"}}")
+                .withProperty("gooci.ai-hub-url", "http://127.0.0.1:8888");
         LoginUserHolder.setUserId("employee");
         try {
             AccountLaunchTargets cloud = new AccountLaunchTargets(new ObjectMapper(), env, "1.1.1.1", "");
-            assertEquals("", cloud.resolve("AI_HUB", null));
-            assertEquals("", cloud.resolve("APP_EQKB", target));
-            assertEquals(target, cloud.resolve("EXT_PDM", target));
+            assertEquals(publicTarget, cloud.resolve("EXT_PDM", null));
+            assertEquals("http://127.0.0.1:9001/", cloud.resolve("EXT_PDM", "http://127.0.0.1:9001/"));
+            assertEquals("http://127.0.0.1:8888", cloud.resolve("AI_HUB", publicTarget));
+            assertEquals("http://127.0.0.1:8888", cloud.resolve("APP_EQKB", publicTarget));
 
             env.withProperty("GOOCI_DELIVERY_EDITION", "local");
             AccountLaunchTargets local = new AccountLaunchTargets(new ObjectMapper(), env, "1.1.1.1", "http://127.0.0.1:15214");
-            assertEquals("", local.resolve("AI_HUB", null));
-            assertEquals("", local.resolve("EXT_PDM", target));
-            assertEquals("http://127.0.0.1:15214/?entry=draw", local.resolve("EXT_YANWEI_ARCHIVE", null));
-            assertEquals("http://127.0.0.1:15214/?entry=qc", local.resolve("EXT_YANWEI_QUALITY", null));
+            assertEquals("http://127.0.0.1:8888", local.resolve("AI_HUB", publicTarget));
+            assertEquals(publicTarget, local.resolve("EXT_PDM", publicTarget));
+            assertEquals("http://127.0.0.1:9001/", local.resolve("EXT_PACK", "http://127.0.0.1:9001/"));
+            assertEquals("http://127.0.0.1:15214/?entry=draw", local.resolve("EXT_YANWEI_ARCHIVE", publicTarget));
+            assertEquals("http://127.0.0.1:15214/?entry=qc", local.resolve("EXT_YANWEI_QUALITY", publicTarget));
 
             MockEnvironment cloudEnv = new MockEnvironment().withProperty("GOOCI_ACCOUNT_LAUNCH_TARGETS", "{}");
             AccountLaunchTargets cloudYanwei = new AccountLaunchTargets(
