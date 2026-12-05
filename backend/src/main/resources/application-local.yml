@@ -19,6 +19,7 @@ spring:
 gooci:
   seed-demo-modules: false
   yanwei-base-url: ${GOOCI_YANWEI_BASE_URL:http://127.0.0.1:15214}
+  yanwei-api-url: ${GOOCI_YANWEI_API_URL:http://127.0.0.1:17888}
   yanwei-launch-secret: ${GOOCI_YANWEI_LAUNCH_SECRET:yanwei-dev-handoff}
   ext-public-https-only: false
   # 同机优先。本机回环可转发；公网 https 最次。

@@ -45,6 +45,13 @@ public class ModuleHandoffService {
         String entry = YanweiApps.entryOf(appCode);
         if (entry == null) throw new BusinessException("不是延伟入口");
         if (origin.isBlank()) throw new BusinessException("未配置延伟地址");
+        return new Launch(origin + "/?entry=" + entry + "&handoff=" + ticket(appCode), entry);
+    }
+
+    /** 给模块总线带头，不拼浏览器地址。 */
+    public String ticket(String appCode) {
+        String entry = YanweiApps.entryOf(appCode);
+        if (entry == null) throw new BusinessException("不是延伟入口");
         if (secret.isBlank()) throw new BusinessException("未配置跳转密钥");
         String userId = LoginUserHolder.getUserId();
         if (LoginUserHolder.ops() || userId == null || userId.isBlank()) {
@@ -61,7 +68,7 @@ public class ModuleHandoffService {
         payload.put("app", appCode.trim());
         payload.put("entry", entry);
         payload.put("exp", Instant.now().getEpochSecond() + 12 * 3600);
-        return new Launch(origin + "/?entry=" + entry + "&handoff=" + sign(payload), entry);
+        return sign(payload);
     }
 
     private String sign(Map<String, Object> payload) {

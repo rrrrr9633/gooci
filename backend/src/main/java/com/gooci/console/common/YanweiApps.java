@@ -10,14 +10,14 @@ import java.util.stream.Collectors;
  */
 public final class YanweiApps {
 
-    public record App(String code, String name, String entry, int sortNo) {
+    public record App(String code, String name, String entry, String pack, int sortNo) {
     }
 
     public static final List<App> ALL = List.of(
-            new App("EXT_YANWEI_ARCHIVE", "图文档管理", "draw", 10),
-            new App("EXT_YANWEI_QUALITY", "质量检验", "qc", 20),
-            new App("EXT_YANWEI_ORDER", "订单管理", "order", 30),
-            new App("EXT_YANWEI_REPORT", "报告生成器", "delivery", 40)
+            new App("EXT_YANWEI_ARCHIVE", "图文档管理", "draw", "archive", 10),
+            new App("EXT_YANWEI_QUALITY", "质量检验", "qc", "qc", 20),
+            new App("EXT_YANWEI_ORDER", "订单管理", "order", "order", 30),
+            new App("EXT_YANWEI_REPORT", "报告生成器", "delivery", "ship", 40)
     );
 
     private static final Map<String, App> BY_CODE = ALL.stream()
@@ -31,9 +31,18 @@ public final class YanweiApps {
     }
 
     public static String entryOf(String appCode) {
-        if (appCode == null || appCode.isBlank()) return null;
-        App app = BY_CODE.get(appCode.trim());
+        App app = of(appCode);
         return app == null ? null : app.entry();
+    }
+
+    public static String packOf(String appCode) {
+        App app = of(appCode);
+        return app == null ? null : app.pack();
+    }
+
+    public static App of(String appCode) {
+        if (appCode == null || appCode.isBlank()) return null;
+        return BY_CODE.get(appCode.trim());
     }
 
     public static String origin(String baseUrl) {
