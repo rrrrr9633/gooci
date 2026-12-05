@@ -12,3 +12,11 @@ spring:
       schema-locations: classpath:db/schema.sql,classpath:db/schema-patch.sql
       encoding: UTF-8
       continue-on-error: true
+
+# 本机 Docker MySQL 开发用。生产请用环境变量覆盖，不要依赖这里的默认主机。
+# ai-direct-launch：对端没有兑换接口时，工作台直接打开运营台填写的公网地址。
+gooci:
+  ext-allow-hosts: ${GOOCI_EXT_ALLOW_HOSTS:zhigu.goocidata.cn}
+  ai-direct-launch: true
+  yanwei-base-url: ${GOOCI_YANWEI_BASE_URL:http://127.0.0.1:15214}
+  yanwei-launch-secret: ${GOOCI_YANWEI_LAUNCH_SECRET:yanwei-dev-handoff}

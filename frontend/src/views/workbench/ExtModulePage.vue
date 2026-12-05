@@ -7,7 +7,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { AI_CODES, openAiLaunch, openPublicModule } from '../../api/moduleLaunch'
+import { AI_CODES, YANWEI_CODES, openAiLaunch, openPublicModule, openYanweiLaunch } from '../../api/moduleLaunch'
 import http from '../../api/http'
 
 const route = useRoute()
@@ -32,9 +32,21 @@ async function load() {
   } catch {
     board.value = { apps: [] }
   }
+  if (YANWEI_CODES.has(appCode.value)) {
+    if (!(await openYanweiLaunch(appCode.value, true))) {
+      hub.value = { error: '延伟入口未签发，请确认延伟已在 15214 启动' }
+    }
+    return
+  }
   if (AI_CODES.has(appCode.value)) {
     try {
-      await openAiLaunch(appCode.value === 'AI_HUB' && fn.value ? fn.value : appCode.value, true)
+      const app = (board.value.apps || []).find((item) => item.appCode === appCode.value)
+        || (board.value.apps || []).find((item) => item.appCode === 'AI_HUB')
+      await openAiLaunch(
+        appCode.value === 'AI_HUB' && fn.value ? fn.value : appCode.value,
+        true,
+        app?.publicUrl
+      )
     } catch {
       hub.value = { error: '当前账号没有可用的 AI 入口。' }
     }

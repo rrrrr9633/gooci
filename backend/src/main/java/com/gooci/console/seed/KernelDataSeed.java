@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.gooci.console.common.AiFamily;
 import com.gooci.console.common.ExtTargetSupport;
+import com.gooci.console.common.YanweiApps;
 import com.gooci.console.domain.AppOpen;
 import com.gooci.console.domain.AppRole;
 import com.gooci.console.domain.DeptRecord;
@@ -30,6 +31,7 @@ import com.gooci.console.mapper.SysParameterMapper;
 import com.gooci.console.mapper.SysUserMapper;
 import com.gooci.console.mapper.UserAppGrantMapper;
 import com.gooci.console.mapper.UserDeptRelMapper;
+import com.gooci.console.service.YanweiAppPlant;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -74,6 +76,7 @@ public class KernelDataSeed implements ApplicationRunner {
     private final String opsPassword;
     private final boolean aiHubLocalForward;
     private final ExtTargetSupport.Policy targetPolicy;
+    private final YanweiAppPlant yanweiAppPlant;
 
     private static final String[][] SOFTWARE_APPS = {
             {"APP_AFTER", "售后管理"},
@@ -110,7 +113,8 @@ public class KernelDataSeed implements ApplicationRunner {
             @Value("${gooci.ext-allow-hosts:}") String allowHosts,
             @Value("${gooci.delivery:false}") boolean delivery,
             @Value("${gooci.bootstrap-admin-password:}") String adminPassword,
-            @Value("${gooci.bootstrap-ops-password:}") String opsPassword) {
+            @Value("${gooci.bootstrap-ops-password:}") String opsPassword,
+            YanweiAppPlant yanweiAppPlant) {
         this.enterRecordMapper = enterRecordMapper;
         this.sysUserMapper = sysUserMapper;
         this.sysMenuMapper = sysMenuMapper;
@@ -131,6 +135,7 @@ public class KernelDataSeed implements ApplicationRunner {
         this.opsPassword = bootstrapPassword(delivery, opsPassword, "GOOCI_BOOTSTRAP_OPS_PASSWORD");
         this.aiHubLocalForward = aiHubLocalForward;
         this.targetPolicy = ExtTargetSupport.policy(allowHosts, true);
+        this.yanweiAppPlant = yanweiAppPlant;
     }
 
     @Override
@@ -143,6 +148,7 @@ public class KernelDataSeed implements ApplicationRunner {
         ensureAppCatalog(enterId, userId);
         ensureSoftwareApps(userId);
         retireLocalHops();
+        ensureYanweiApps(userId);
         bindAiHub(userId);
         placeAiFunctions(userId);
         if (!delivery) {
@@ -337,9 +343,19 @@ public class KernelDataSeed implements ApplicationRunner {
         }
     }
 
+    private void ensureYanweiApps(String operatorId) {
+        List<EnterRecord> enters = enterRecordMapper.selectList(null);
+        for (EnterRecord enter : enters) {
+            yanweiAppPlant.plant(enter.getId(), operatorId);
+        }
+    }
+
     private void retireLocalHops() {
         List<AppOpen> opens = appOpenMapper.selectList(null);
         for (AppOpen open : opens) {
+            if (YanweiApps.member(open.getAppCode())) {
+                continue;
+            }
             if (!ExtTargetSupport.retiredLocalHop(open.getTargetUrl())) {
                 continue;
             }

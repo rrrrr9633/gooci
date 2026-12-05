@@ -15,10 +15,12 @@
       </el-form>
     </section>
     <p class="ops-lead">
-      下方是当前环境的模块开通和目标配置，不会同步到其他环境。普通模块可使用此处的公网目标；AI 系列当前使用员工账号绑定的入口。探活「可达」只表示工作台服务能连到目标，不代表员工浏览器可访问。
+      下方是当前环境的模块开通和目标配置，不会同步到其他环境。延伟四小系统填本机
+      <code>http://127.0.0.1:15214</code> 加 <code>?entry=</code> 即可，不要填「模块公网主机」。售后、轻工单那些行先空着。AI 系列走员工账号绑定入口。探活「可达」只表示工作台服务能连到目标。
     </p>
     <div class="ops-toolbar">
       <el-button type="primary" @click="openImplant">植入模块</el-button>
+      <el-button @click="fillYanweiLocal">填入延伟本机</el-button>
       <el-button :disabled="!selectedRows.length" @click="openBatchTarget">批量填入公网地址</el-button>
     </div>
     <el-table :key="route.params.id" :data="rows" row-key="appCode" stripe @selection-change="selectedRows = $event">
@@ -28,7 +30,7 @@
       <el-table-column label="入口" min-width="160" prop="entryPath" />
       <el-table-column label="目标" min-width="240">
         <template #default="{ row }">
-          <el-input v-model="row.targetUrl" size="small" placeholder="https://模块公网主机" />
+          <el-input v-model="row.targetUrl" size="small" :placeholder="targetPlaceholder(row)" />
         </template>
       </el-table-column>
       <el-table-column label="探活" width="120">
@@ -108,6 +110,24 @@ const implantOpen = ref(false)
 const selectedRows = ref([])
 const batchTargetOpen = ref(false)
 const batchHost = ref('')
+
+const YANWEI_LOCAL = {
+  EXT_YANWEI_ARCHIVE: 'http://127.0.0.1:15214/?entry=draw',
+  EXT_YANWEI_QUALITY: 'http://127.0.0.1:15214/?entry=qc',
+  EXT_YANWEI_ORDER: 'http://127.0.0.1:15214/?entry=order',
+  EXT_YANWEI_REPORT: 'http://127.0.0.1:15214/?entry=delivery'
+}
+
+function targetPlaceholder(row) {
+  return YANWEI_LOCAL[row.appCode] || 'https://模块公网主机'
+}
+
+function fillYanweiLocal() {
+  for (const row of rows.value) {
+    const href = YANWEI_LOCAL[row.appCode]
+    if (href) row.targetUrl = href
+  }
+}
 
 function openBatchTarget() {
   batchHost.value = ''

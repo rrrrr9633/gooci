@@ -149,6 +149,30 @@
           <circle cx="64" cy="34" r="6" stroke="none" />
           <path d="M54 60 C54 52 58 49 64 49 C70 49 74 52 74 62 Z" stroke="none" />
         </g>
+        <g v-else-if="kind === 'yanwei-archive'">
+          <path d="M26 22 H54 L66 34 V68 H26 Z" stroke="none" />
+          <path d="M54 22 V34 H66" fill="none" stroke="#0d6f96" stroke-width="2.2" />
+          <path d="M34 42 H58 M34 50 H52 M34 58 H46" fill="none" stroke="#0d6f96" stroke-width="2.4" />
+        </g>
+        <g v-else-if="kind === 'yanwei-quality'" fill="none">
+          <circle cx="40" cy="38" r="12" stroke-width="2.8" />
+          <path d="M49 47 L62 62" stroke-width="3.2" />
+          <path d="M34 38 L38 42 L46 32" stroke-width="2.8" />
+        </g>
+        <g v-else-if="kind === 'yanwei-order'">
+          <path d="M24 24 H56 V62 H24 Z" stroke="none" />
+          <path d="M32 34 H48 M32 42 H48 M32 50 H42" fill="none" stroke="#0d6f96" stroke-width="2.4" />
+          <path d="M56 46 H68 L64 58 H52" fill="none" stroke-width="2.6" />
+          <circle cx="56" cy="62" r="3.2" stroke="none" />
+          <circle cx="66" cy="62" r="3.2" stroke="none" />
+        </g>
+        <g v-else-if="kind === 'yanwei-report'">
+          <path d="M28 20 H56 L66 30 V70 H28 Z" stroke="none" />
+          <path d="M56 20 V30 H66" fill="none" stroke="#0d6f96" stroke-width="2.2" />
+          <path d="M36 40 H54 M36 48 H50" fill="none" stroke="#0d6f96" stroke-width="2.4" />
+          <circle cx="52" cy="58" r="8" fill="none" stroke="#0d6f96" stroke-width="2.2" />
+          <path d="M48 58 L51 61 L57 53" fill="none" stroke="#0d6f96" stroke-width="2.2" />
+        </g>
         <g v-else fill="none">
           <path d="M32 50 L44 28 L56 50 Z" stroke-width="2.2" />
           <circle cx="44" cy="28" r="3.2" stroke="none" />
@@ -168,6 +192,10 @@ const KIND_BY_CODE = {
   EXT_PACK_AI: 'pack',
   EXT_CAD: 'cad',
   EXT_WEEK: 'week',
+  EXT_YANWEI_ARCHIVE: 'yanwei-archive',
+  EXT_YANWEI_QUALITY: 'yanwei-quality',
+  EXT_YANWEI_ORDER: 'yanwei-order',
+  EXT_YANWEI_REPORT: 'yanwei-report',
   APP_AFTER: 'after',
   APP_WORK: 'work',
   APP_MONITOR: 'monitor',
@@ -189,6 +217,10 @@ const KIND_BY_CODE = {
 }
 
 const KIND_BY_NAME = {
+  图文档管理: 'yanwei-archive',
+  质量检验: 'yanwei-quality',
+  订单管理: 'yanwei-order',
+  报告生成器: 'yanwei-report',
   设备故障预测: 'pdm',
   礼盒包装AI: 'pack',
   CAD拆解: 'cad',

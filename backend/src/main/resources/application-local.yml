@@ -18,6 +18,8 @@ spring:
 
 gooci:
   seed-demo-modules: false
+  yanwei-base-url: ${GOOCI_YANWEI_BASE_URL:http://127.0.0.1:15214}
+  yanwei-launch-secret: ${GOOCI_YANWEI_LAUNCH_SECRET:yanwei-dev-handoff}
   ext-public-https-only: false
   # 仅测试档。生产档保持 false。AI 中台可转发到本机回环，其它模块仍拒绝。
   ai-hub-local-forward: true

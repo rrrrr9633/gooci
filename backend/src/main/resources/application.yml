@@ -33,6 +33,8 @@ gooci:
   ext-demo-url: ""
   ext-pdm-url: ""
   ext-pack-url: ""
+  yanwei-base-url: ${GOOCI_YANWEI_BASE_URL:http://127.0.0.1:15214}
+  yanwei-launch-secret: ${GOOCI_YANWEI_LAUNCH_SECRET:yanwei-dev-handoff}
   seed-demo-modules: false
   ext-allow-hosts: ${GOOCI_EXT_ALLOW_HOSTS:}
   ext-public-https-only: true

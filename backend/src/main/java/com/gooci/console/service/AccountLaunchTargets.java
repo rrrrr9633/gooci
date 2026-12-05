@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gooci.console.common.AiFamily;
 import com.gooci.console.common.ExtTargetSupport;
+import com.gooci.console.common.YanweiApps;
 import com.gooci.console.security.LoginUserHolder;
 import java.net.URI;
 import java.util.Map;
@@ -19,13 +20,18 @@ public class AccountLaunchTargets {
     private final ExtTargetSupport.Policy policy;
     private final boolean local;
     private final boolean localDelivery;
+    private final boolean aiDirectLaunch;
+    private final String yanweiBaseUrl;
 
     public AccountLaunchTargets(ObjectMapper mapper, Environment environment,
-            @Value("${gooci.ext-allow-hosts:}") String allowHosts) {
+            @Value("${gooci.ext-allow-hosts:}") String allowHosts,
+            @Value("${gooci.yanwei-base-url:}") String yanweiBaseUrl) {
         String configured = environment.getProperty("GOOCI_ACCOUNT_LAUNCH_TARGETS", "{}");
         local = environment.acceptsProfiles(Profiles.of("local & !prod"));
         localDelivery = "local".equals(environment.getProperty("GOOCI_DELIVERY_EDITION"));
+        aiDirectLaunch = environment.getProperty("gooci.ai-direct-launch", Boolean.class, false);
         policy = ExtTargetSupport.policy(allowHosts, true);
+        this.yanweiBaseUrl = yanweiBaseUrl == null ? "" : yanweiBaseUrl.trim();
         try {
             accounts = mapper.readValue(configured, new TypeReference<>() {});
             if (accounts == null || accounts.values().stream().anyMatch(routes -> routes == null)) {
@@ -38,17 +44,27 @@ public class AccountLaunchTargets {
 
     public String resolve(String appCode, String enterpriseTarget) {
         String userId = LoginUserHolder.getUserId();
-        if (localDelivery || userId == null || userId.isBlank() || LoginUserHolder.ops()) return "";
-        if (AiFamily.HUB.equals(appCode) || AiFamily.function(appCode)) return "";
+        if (userId == null || userId.isBlank() || LoginUserHolder.ops()) return "";
+        boolean yanwei = YanweiApps.member(appCode);
+        if (localDelivery && !yanwei) return "";
+        if (!aiDirectLaunch && (AiFamily.HUB.equals(appCode) || AiFamily.function(appCode))) return "";
         var routes = accounts.getOrDefault(userId, Map.of());
-        String candidate = routes.containsKey(appCode) ? routes.get(appCode) : enterpriseTarget;
+        String candidate;
+        if (routes.containsKey(appCode)) {
+            candidate = routes.get(appCode);
+        } else if (yanwei) {
+            candidate = YanweiApps.href(yanweiBaseUrl, appCode);
+        } else {
+            candidate = enterpriseTarget;
+        }
         if (candidate == null || candidate.isBlank()) return "";
         String target = candidate.trim();
         try {
             URI uri = URI.create(target);
             if (uri.getRawUserInfo() != null) return "";
             String host = uri.getHost();
-            boolean devLoopback = local && ("localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host));
+            boolean loopback = "localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host);
+            boolean devLoopback = (local || yanwei) && loopback;
             return ExtTargetSupport.denyReason(target, policy, devLoopback) == null ? target : "";
         } catch (IllegalArgumentException ex) {
             return "";

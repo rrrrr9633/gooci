@@ -3,6 +3,7 @@ package com.gooci.console.web;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.gooci.console.common.AiFamily;
 import com.gooci.console.common.ExtTargetSupport;
+import com.gooci.console.common.YanweiApps;
 import com.gooci.console.domain.AppOpen;
 import com.gooci.console.mapper.AppOpenMapper;
 import jakarta.servlet.http.HttpServletRequest;
@@ -166,7 +167,11 @@ public class ModuleShellController {
     }
 
     private boolean localForward(AppOpen open) {
-        return aiHubLocalForward && open != null && AiFamily.HUB.equals(open.getAppCode());
+        if (open == null) {
+            return false;
+        }
+        return YanweiApps.member(open.getAppCode())
+                || (aiHubLocalForward && AiFamily.HUB.equals(open.getAppCode()));
     }
 
     private void copyInbound(HttpServletRequest inbound, HttpRequest.Builder builder) {
