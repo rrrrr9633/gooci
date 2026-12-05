@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * @ClassName ExtWsTunnel
- * @Description 门口把浏览器的 WebSocket 原样转到 deepseek-harness，不解释帧
+ * @Description 门口把浏览器的 WebSocket 原样转到 gooci-harness，不解释帧
  * @author GooCi
  * @date 2026-03-26
  */

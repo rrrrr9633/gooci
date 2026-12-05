@@ -51,7 +51,7 @@ public class AiHubServiceImpl implements AiHubService {
                 .eq(AppOpen::getAppCode, APP_CODE));
         AiHubView view = new AiHubView();
         view.setAppCode(APP_CODE);
-        view.setRuntime("deepseek-harness");
+        view.setRuntime("gooci-harness");
         view.setProfile("web");
         view.setFramePath("/ext/" + APP_CODE + "/");
         view.setLaunchUrl("");

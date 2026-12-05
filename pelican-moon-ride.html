@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鹈鹕的月夜骑行</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; min-height: 100svh; display: grid; place-items: center;
+    padding: 22px; color: #fff4db; background: #111329; font: 16px system-ui, sans-serif }
+  main { width: min(100%, 960px) }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 14px }
+  h1 { margin: 0; font-size: clamp(1.1rem, 4vw, 2rem) }
+  button { font: inherit; color: inherit; background: #282b4e; border: 1px solid #78779d;
+    border-radius: 99px; padding: .5em 1em; white-space: nowrap; cursor: pointer }
+  button:focus-visible { outline: 3px solid #ffc479; outline-offset: 3px }
+  svg { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid #54567b }
+</style>
+<main>
+  <header><h1>鹈鹕的月夜骑行</h1><button id="toggle" type="button" hidden>暂停</button></header>
+  <svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 550" role="img" aria-labelledby="scene-title">
+    <title id="scene-title">白鹈鹕骑着橙色自行车经过月光下的湖畔</title>
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1">
+        <stop stop-color="#181a39"/><stop offset="1" stop-color="#65547d"/>
+      </linearGradient>
+      <linearGradient id="water" x2="0" y2="1">
+        <stop stop-color="#47476e"/><stop offset="1" stop-color="#272d50"/>
+      </linearGradient>
+      <radialGradient id="halo">
+        <stop stop-color="#ffe7aa" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7aa" stop-opacity="0"/>
+      </radialGradient>
+      <g id="wheel">
+        <circle r="63" fill="#252742" stroke="#141628" stroke-width="10"/>
+        <circle r="55" fill="none" stroke="#9294b5" stroke-width="3"/>
+        <path d="M-53 0H53 M0-53V53 M-38-38L38 38 M38-38L-38 38" stroke="#777b9e" stroke-width="2"/>
+        <circle r="6" fill="#ffd18e"/>
+        <path d="M19-51l3 9" stroke="#ffbc71" stroke-width="6" stroke-linecap="round"/>
+      </g>
+      <pattern id="road" width="160" height="25" patternUnits="userSpaceOnUse">
+        <path d="M12 13h50m33 7h15m25-13h9" stroke="#9893ae" opacity=".55" stroke-width="2" stroke-linecap="round"/>
+        <animateTransform attributeName="patternTransform" type="translate" from="0 0" to="-160 0" dur=".8s" repeatCount="indefinite"/>
+      </pattern>
+      <g id="reeds" fill="none" stroke-linecap="round">
+        <path d="M0 0Q-9-35-27-46M0 0Q-9-53 0-78M0 0Q11-50 37-60M14 0Q25-28 48-36" stroke="#272945" stroke-width="5"/>
+        <path d="M0-66v-12m29 24 8-6" stroke="#b8807d" stroke-width="7"/>
+      </g>
+    </defs>
+    <path fill="url(#sky)" d="M0 0h960v550H0z"/>
+    <g fill="#fff2ce">
+      <circle cx="91" cy="82" r="2"/><circle cx="167" cy="141" r="2"/><circle cx="273" cy="64" r="2"/>
+      <circle cx="404" cy="108" r="2"/><circle cx="526" cy="43" r="2"/><circle cx="622" cy="116" r="2"/>
+      <circle cx="834" cy="62" r="2"/><circle cx="890" cy="145" r="2"/>
+      <path d="M341 125v18m-9-9h18 M870 95v14m-7-7h14" stroke="#fff2ce" stroke-width="2"/>
+      <animate attributeName="opacity" values="1;.55;1" dur="4s" repeatCount="indefinite"/>
+    </g>
+    <circle cx="752" cy="125" r="118" fill="url(#halo)"/>
+    <circle cx="752" cy="125" r="54" fill="#ffe8b3"/>
+    <path d="M0 277l105-93 52 36 94-86 128 126 83-61 104 67 92-42 80 38 107-73 115 77v85H0z" fill="#444367"/>
+    <path d="M0 298l115-41 102 44 116-65 95 52 106-29 129 42 115-39 112 34 70-25v74H0z" fill="#333554"/>
+    <path d="M0 309h960v104H0z" fill="url(#water)"/>
+    <g fill="none" stroke="#e6bf9c" stroke-linecap="round" opacity=".57">
+      <path d="M723 321h58m-90 17h116m-95 19h83m-115 17h142m-92 16h42" stroke-width="3">
+        <animateTransform attributeName="transform" type="translate" values="-9 0;9 0;-9 0" dur="4s" repeatCount="indefinite"/>
+      </path>
+      <path d="M67 337h88m36 35h133m81-43h59m65 57h62m250-33h65" opacity=".6"/>
+    </g>
+    <path d="M0 405h960v145H0z" fill="#33344d"/>
+    <path d="M0 407h960" stroke="#74718a" stroke-width="4"/>
+    <path d="M0 491h960v30H0z" fill="url(#road)"/>
+    <use href="#reeds" x="91" y="408"/><use href="#reeds" x="852" y="408"/>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="-38 0;38 0;-38 0" dur="8s" repeatCount="indefinite"/>
+      <ellipse cx="474" cy="484" rx="211" ry="13" fill="#191a31" opacity=".75"/>
+      <g transform="translate(330 417)">
+        <g><use href="#wheel"/><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="2.04s" repeatCount="indefinite"/></g>
+      </g>
+      <g transform="translate(600 417)">
+        <g><use href="#wheel"/><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="2.04s" repeatCount="indefinite"/></g>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M330 417l98-113 43 104z M428 304l137 5-94 99m94-99 35 108m-35-108-15-44h37m-159 39-12-28" stroke="#1a1b31" stroke-width="17"/>
+        <path d="M330 417l98-113 43 104z M428 304l137 5-94 99m94-99 35 108m-35-108-15-44h37m-159 39-12-28" stroke="#ff9e62" stroke-width="9"/>
+        <path d="M398 279h38m141-14h15" stroke="#201c31" stroke-width="10"/>
+        <path d="M333 411l138-10m-140 24 140-10" stroke="#7e7290" stroke-width="3"/>
+      </g>
+      <circle cx="471" cy="408" r="15" fill="#272640" stroke="#ffd19a" stroke-width="3"/>
+      <path id="far-leg" d="M424 275Q470 320 451 408" fill="none" stroke="#bd795f" stroke-width="8" stroke-linecap="round"/>
+      <g stroke="#282942" stroke-linejoin="round">
+        <path d="M407 280c-37 7-65-8-87-35l37 6c-16-15-23-26-27-34l53 20c20-24 49-37 84-41 24-9 23-32 26-55 4-36 31-58 59-50 23 6 32 26 26 49-8 24-41 21-42 52 1 62-45 102-129 88z" fill="#fff1d7" stroke-width="5"/>
+        <path d="M548 119q64-8 139 22c-22 6-40 43-86 40-31-2-46-21-53-43z" fill="#ffab72" stroke-width="4"/>
+        <path d="M549 126q74-2 138 15-60 8-132 1" fill="#ffd384" stroke-width="3"/>
+        <path d="M497 119q9-17 30-22m-25 9-12-9" fill="none" stroke-width="3" stroke-linecap="round"/>
+        <path d="M472 215Q410 192 369 250q58 23 104-15l102 31q8 1 9-8l-92-42z" fill="#e0d6cf" stroke-width="4"/>
+        <path d="M386 249q36 1 69-24m-56 31q32-2 55-17" fill="none" stroke="#938093" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <ellipse cx="542" cy="117" rx="4.8" ry="5.8" fill="#29243b">
+        <animate attributeName="ry" values="5.8;5.8;.6;5.8;5.8" keyTimes="0;.46;.48;.5;1" dur="5s" repeatCount="indefinite"/>
+      </ellipse>
+      <path id="near-leg" d="M439 275Q510 317 491 408" fill="none" stroke="#f7ac74" stroke-width="9" stroke-linecap="round"/>
+      <path id="crank" d="M451 408h40" stroke="#c4b1ba" stroke-width="5" stroke-linecap="round"/>
+      <path id="feet" d="M444 408h16m23 0h17" stroke="#ffca8d" stroke-width="8" stroke-linecap="round"/>
+      <path d="M602 263l120-19v40l-120-15z" fill="#ffdb98" opacity=".14"/>
+      <rect x="591" y="255" width="15" height="16" rx="4" fill="#fff0b9" stroke="#514059" stroke-width="3"/>
+    </g>
+    <path d="M0 536q75-13 169 0t205 0 207 0 209 0 170 0v14H0z" fill="#20223e"/>
+  </svg>
+</main>
+<script>
+  const scene = document.getElementById('scene')
+  const button = document.getElementById('toggle')
+  const crank = document.getElementById('crank')
+  const feet = document.getElementById('feet')
+  const nearLeg = document.getElementById('near-leg')
+  const farLeg = document.getElementById('far-leg')
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
+  let frame
+
+  function drawPedals() {
+    const angle = scene.getCurrentTime() * 2 * Math.PI / 1.16
+    const x = 20 * Math.cos(angle)
+    const y = 20 * Math.sin(angle)
+    const nearX = 471 + x
+    const nearY = 408 + y
+    const farX = 471 - x
+    const farY = 408 - y
+    crank.setAttribute('d', `M${farX} ${farY}L${nearX} ${nearY}`)
+    feet.setAttribute('d', `M${farX - 7} ${farY}h16 M${nearX - 7} ${nearY}h17`)
+    nearLeg.setAttribute('d', `M439 275Q${510 + x * .7} ${317 + y * .5} ${nearX} ${nearY}`)
+    farLeg.setAttribute('d', `M424 275Q${470 - x * .7} ${320 - y * .5} ${farX} ${farY}`)
+  }
+
+  function animatePedals() {
+    drawPedals()
+    frame = requestAnimationFrame(animatePedals)
+  }
+
+  function setPlaying(playing) {
+    cancelAnimationFrame(frame)
+    if (playing) {
+      scene.unpauseAnimations()
+      animatePedals()
+    } else {
+      scene.pauseAnimations()
+      drawPedals()
+    }
+    button.textContent = playing ? '暂停' : '播放'
+  }
+
+  button.addEventListener('click', () => setPlaying(scene.animationsPaused()))
+  motionPreference.addEventListener('change', event => setPlaying(!event.matches))
+  setPlaying(!motionPreference.matches)
+  button.hidden = false
+</script>
+</html>
