@@ -1,5 +1,5 @@
 #!/bin/sh
-# 中台给客户用：工作区是沙箱，harness 只当运行时。延伟走 17888，不进工作区。
+# 中台给客户用：工作区是沙箱，harness 只当运行时。延伟走 GOOCI_YANWEI_API_URL，不进工作区。
 set -eu
 
 ROOT="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
@@ -97,5 +97,12 @@ export DSH_HOME="$HUB_HOME"
 export DSH_PERMISSION_MODE="${DSH_PERMISSION_MODE:-workspace-write}"
 # 沙箱是 cwd，tsx 仍要读 harness 的 tsconfig，否则 @deepseek-ai/cordis 会落到没有 FiberState 的那份。
 export TSX_TSCONFIG_PATH="${TSX_TSCONFIG_PATH:-$HARNESS/tsconfig.json}"
+HUB_URL="${GOOCI_AI_HUB_URL:-${GOOCI_LOCAL_HARNESS_ORIGIN:-}}"
+HUB_PORT="${GOOCI_AI_HUB_LISTEN_PORT:-}"
+if [ -z "$HUB_PORT" ] && [ -n "$HUB_URL" ]; then
+  HUB_PORT="$(printf '%s\n' "$HUB_URL" | sed -n 's#.*://[^/:]*:\([0-9][0-9]*\).*#\1#p')"
+fi
+HUB_PORT="${HUB_PORT:-8888}"
+
 cd "$WS_REAL"
-exec node --import "$TSX" "$BIN" web --host 127.0.0.1 --port 8888 --no-open
+exec node --import "$TSX" "$BIN" web --host 127.0.0.1 --port "$HUB_PORT" --no-open
