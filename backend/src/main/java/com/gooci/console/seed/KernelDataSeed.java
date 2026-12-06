@@ -150,6 +150,7 @@ public class KernelDataSeed implements ApplicationRunner {
         ensureYanweiApps(userId);
         bindAiHub(userId);
         placeAiFunctions(userId);
+        configureYanweiAccount();
         if (!delivery) {
             ensureOrgDemo(enterId, userId);
             ensureStaffDemo(enterId, userId);
@@ -363,7 +364,32 @@ public class KernelDataSeed implements ApplicationRunner {
             ensureOpenApp(enter.getId(), operatorId, AiFamily.HUB, "AI中台", 400, "/workbench/ext/" + AiFamily.HUB, target);
             pinOpen(enter.getId(), AiFamily.HUB, "AI中台", 400, "/workbench/ext/" + AiFamily.HUB);
             ensureAppRole(enter.getId(), operatorId, AiFamily.HUB, "FUNC", "超级管理员", 10);
-            ensureGrant(operatorId, enter.getId(), AiFamily.HUB, "AI中台", "超级管理员", enter.getEnterName());
+        }
+    }
+
+    private void configureYanweiAccount() {
+        SysUser yanwei = sysUserMapper.selectOne(new LambdaQueryWrapper<SysUser>()
+                .eq(SysUser::getLoginName, "yanwei"));
+        if (yanwei == null || yanwei.getTsEnterId() == null) return;
+        String enterId = yanwei.getTsEnterId();
+        yanweiAppPlant.plant(enterId, yanwei.getId());
+        ensureGrant(yanwei.getId(), enterId, AiFamily.HUB, "AI中台", "超级管理员", "");
+        Set<String> allowed = Set.of("EXT_YANWEI_ARCHIVE", "EXT_YANWEI_QUALITY",
+                "EXT_YANWEI_ORDER", "EXT_YANWEI_REPORT", AiFamily.HUB);
+        for (AppOpen open : appOpenMapper.selectList(new LambdaQueryWrapper<AppOpen>()
+                .eq(AppOpen::getTsEnterId, enterId))) {
+            String hide = allowed.contains(open.getAppCode()) ? "0" : "1";
+            if (!hide.equals(open.getHideFlag())) {
+                open.setHideFlag(hide);
+                appOpenMapper.updateById(open);
+            }
+        }
+        SysUser demo = sysUserMapper.selectOne(new LambdaQueryWrapper<SysUser>()
+                .eq(SysUser::getLoginName, "admin"));
+        if (demo != null && !enterId.equals(demo.getTsEnterId())) {
+            userAppGrantMapper.delete(new LambdaQueryWrapper<UserAppGrant>()
+                    .eq(UserAppGrant::getTmSysUserId, demo.getId())
+                    .eq(UserAppGrant::getAppCode, AiFamily.HUB));
         }
     }
 

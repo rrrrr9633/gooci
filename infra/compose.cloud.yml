@@ -5,6 +5,12 @@ services:
       GOOCI_EXT_ALLOW_HOSTS: ${GOOCI_EXT_ALLOW_HOSTS:-}
       GOOCI_DELIVERY_EDITION: cloud
       GOOCI_CLOUD_DEPLOYMENT_CREDENTIAL_HASHES: ${GOOCI_CLOUD_DEPLOYMENT_CREDENTIAL_HASHES:-}
+      GOOCI_YANWEI_LAUNCH_SECRET: ${GOOCI_YANWEI_LAUNCH_SECRET:?set GOOCI_YANWEI_LAUNCH_SECRET}
+      GOOCI_AI_HUB_LOCAL_FORWARD: ${GOOCI_AI_HUB_LOCAL_FORWARD:-true}
+      GOOCI_AI_HUB_URL: ${GOOCI_AI_HUB_URL:-http://127.0.0.1:3080}
+      GOOCI_AI_HUB_HOME: /var/lib/gooci/yanwei-demo
+    volumes:
+      - ../tenants/yanwei-demo:/var/lib/gooci/yanwei-demo
   web:
     ports:
       - "127.0.0.1:8080:8080"

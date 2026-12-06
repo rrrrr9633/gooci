@@ -105,4 +105,4 @@ fi
 HUB_PORT="${HUB_PORT:-8888}"
 
 cd "$WS_REAL"
-exec node --import "$TSX" "$BIN" web --host 127.0.0.1 --port "$HUB_PORT" --no-open
+exec node --import "$TSX" "$BIN" web --host 127.0.0.1 --port "$HUB_PORT" --no-open --trusted-host 154.201.65.68

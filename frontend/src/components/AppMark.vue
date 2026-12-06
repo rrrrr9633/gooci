@@ -1,5 +1,7 @@
 <template>
+  <img v-if="yanweiIcon" class="app-mark" :class="size" :src="yanweiIcon" alt="" aria-hidden="true" />
   <svg
+    v-else
     class="app-mark"
     :class="size"
     viewBox="0 0 88 88"
@@ -186,6 +188,17 @@
 
 <script setup>
 import { computed } from 'vue'
+import archiveIcon from '../assets/yanwei/archive.svg'
+import qualityIcon from '../assets/yanwei/quality.svg'
+import orderIcon from '../assets/yanwei/order.svg'
+import reportIcon from '../assets/yanwei/report.svg'
+
+const yanweiIcons = {
+  'yanwei-archive': archiveIcon,
+  'yanwei-quality': qualityIcon,
+  'yanwei-order': orderIcon,
+  'yanwei-report': reportIcon
+}
 
 const KIND_BY_CODE = {
   EXT_PDM: 'pdm',
@@ -252,15 +265,17 @@ const props = defineProps({
 })
 
 const kind = computed(() => {
+  const name = (props.name || '').replace(/\s/g, '')
+  if (['图文档管理', '质量检验', '订单管理', '报告生成器'].includes(name)) return KIND_BY_NAME[name]
   const code = (props.code || '').trim()
   if (KIND_BY_CODE[code]) return KIND_BY_CODE[code]
-  const name = (props.name || '').replace(/\s/g, '')
   if (KIND_BY_NAME[name]) return KIND_BY_NAME[name]
   for (const [label, value] of Object.entries(KIND_BY_NAME)) {
     if (name && (name.includes(label) || label.includes(name))) return value
   }
   return 'mesh'
 })
+const yanweiIcon = computed(() => yanweiIcons[kind.value])
 
 const uid = Math.random().toString(36).slice(2, 8)
 const hex = 'M44 6 L76 24.5 L76 63.5 L44 82 L12 63.5 L12 24.5 Z'

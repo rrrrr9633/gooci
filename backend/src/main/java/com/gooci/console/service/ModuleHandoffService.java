@@ -1,9 +1,14 @@
 package com.gooci.console.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.gooci.console.common.BusinessException;
 import com.gooci.console.common.YanweiApps;
 import com.gooci.console.domain.SysUser;
+import com.gooci.console.domain.AppOpen;
+import com.gooci.console.domain.UserAppGrant;
+import com.gooci.console.mapper.AppOpenMapper;
+import com.gooci.console.mapper.UserAppGrantMapper;
 import com.gooci.console.mapper.SysUserMapper;
 import com.gooci.console.security.LoginUserHolder;
 import java.nio.charset.StandardCharsets;
@@ -26,14 +31,20 @@ public class ModuleHandoffService {
     private final ObjectMapper mapper;
     private final String origin;
     private final String secret;
+    private final AppOpenMapper appOpenMapper;
+    private final UserAppGrantMapper grantMapper;
 
     public ModuleHandoffService(
             SysUserMapper sysUserMapper,
             ObjectMapper mapper,
+            AppOpenMapper appOpenMapper,
+            UserAppGrantMapper grantMapper,
             @Value("${gooci.yanwei-base-url:}") String origin,
             @Value("${gooci.yanwei-launch-secret:}") String secret) {
         this.sysUserMapper = sysUserMapper;
         this.mapper = mapper;
+        this.appOpenMapper = appOpenMapper;
+        this.grantMapper = grantMapper;
         this.origin = YanweiApps.origin(origin);
         this.secret = secret == null ? "" : secret.trim();
     }
@@ -64,6 +75,15 @@ public class ModuleHandoffService {
         if (entry == null) entry = "hub";
         SysUser user = sysUserMapper.selectById(userId);
         if (user == null) return "";
+        Long opened = appOpenMapper.selectCount(new LambdaQueryWrapper<AppOpen>()
+                .eq(AppOpen::getTsEnterId, user.getTsEnterId())
+                .eq(AppOpen::getAppCode, code).eq(AppOpen::getHideFlag, "0"));
+        Long granted = grantMapper.selectCount(new LambdaQueryWrapper<UserAppGrant>()
+                .eq(UserAppGrant::getTsEnterId, user.getTsEnterId())
+                .eq(UserAppGrant::getTmSysUserId, userId).eq(UserAppGrant::getAppCode, code));
+        if (opened == null || opened == 0 || granted == null || granted == 0) {
+            throw new BusinessException("当前账号没有该模块的访问权限");
+        }
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("uid", user.getId());
         payload.put("name", nz(user.getDisplayName(), "未命名"));

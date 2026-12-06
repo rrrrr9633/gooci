@@ -9,7 +9,6 @@ const YANWEI_ENTRY = {
   EXT_YANWEI_ORDER: 'order',
   EXT_YANWEI_REPORT: 'delivery'
 }
-const YANWEI_ORIGIN = 'http://127.0.0.1:15214'
 
 function openHref(href, replace) {
   if (replace) {
@@ -83,20 +82,39 @@ export function openPublicModule(url, fn = '', replace = false) {
 
 export async function openYanweiLaunch(appCode, replace = false) {
   const entry = YANWEI_ENTRY[appCode]
-  try {
-    const launch = await http.post('/module-handoff/issue', { appCode })
-    if (launch?.href) return openHref(launch.href, replace)
-  } catch {
-    /* 签发未通时仍进延伟本机口，不走库里的 15173 */
-  }
   if (!entry) {
     ElMessage.warning('延伟入口未配置')
     return false
   }
-  return openHref(`${YANWEI_ORIGIN}/?entry=${entry}`, replace)
+  const tab = replace ? null : window.open('about:blank', '_blank')
+  if (!replace && !tab) {
+    ElMessage.warning('浏览器拦截了新页面，请允许此站点弹出窗口')
+    return false
+  }
+  if (tab) tab.opener = null
+  try {
+    const launch = await http.post('/module-handoff/issue', { appCode })
+    const issued = new URL(launch.href)
+    const ticket = issued.searchParams.get('handoff')
+    if (!ticket) throw new Error('缺少跳转票')
+    const target = new URL('/yanwei/', window.location.origin)
+    target.searchParams.set('entry', entry)
+    target.searchParams.set('handoff', ticket)
+    if (tab) tab.location.replace(target.href)
+    else window.location.replace(target.href)
+    return true
+  } catch {
+    if (tab) tab.close()
+    ElMessage.error('无法打开延伟模块，请稍后重试')
+    return false
+  }
 }
 
 export async function openWorkbenchApp(app, replace = false) {
+  if (app.canLaunch === false) {
+    ElMessage.warning('当前账号没有该模块的访问权限')
+    return false
+  }
   if (AI_CODES.has(app.appCode)) {
     try {
       return await openAiLaunch(app.appCode, replace, app.publicUrl)

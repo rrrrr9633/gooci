@@ -42,6 +42,10 @@ async function load() {
     try {
       const app = (board.value.apps || []).find((item) => item.appCode === appCode.value)
         || (board.value.apps || []).find((item) => item.appCode === 'AI_HUB')
+      if (!app || app.canLaunch === false) {
+        hub.value = { error: '当前账号没有可用的 AI 入口。' }
+        return
+      }
       await openAiLaunch(
         appCode.value === 'AI_HUB' && fn.value ? fn.value : appCode.value,
         true,
