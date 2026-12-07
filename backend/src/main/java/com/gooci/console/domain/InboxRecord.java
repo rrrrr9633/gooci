@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /**
  * @ClassName InboxRecord
- * @Description 站内信。与工作台「消息动态」同一数据，不做自动推送
+ * @Description 站内信。与工作台「消息动态」同一数据，由已开通子系统上报
  * @author GooCi
  * @date 2026-03-26
  */
@@ -21,6 +21,9 @@ public class InboxRecord extends BaseEntity {
 
     @TableField("APP_CODE")
     private String appCode;
+
+    @TableField("SOURCE_ID")
+    private String sourceId;
 
     @TableField("APP_NAME")
     private String appName;

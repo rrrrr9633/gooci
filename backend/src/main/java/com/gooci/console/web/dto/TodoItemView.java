@@ -15,6 +15,8 @@ public class TodoItemView {
 
     private String id;
 
+    private String appCode;
+
     private String bizLine;
 
     private String taskType;

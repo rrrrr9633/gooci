@@ -80,7 +80,7 @@ export function openPublicModule(url, fn = '', replace = false) {
   return openHref(target.href, replace)
 }
 
-export async function openYanweiLaunch(appCode, replace = false) {
+export async function openYanweiLaunch(appCode, replace = false, handlePath = '') {
   const entry = YANWEI_ENTRY[appCode]
   if (!entry) {
     ElMessage.warning('延伟入口未配置')
@@ -97,7 +97,8 @@ export async function openYanweiLaunch(appCode, replace = false) {
     const issued = new URL(launch.href)
     const ticket = issued.searchParams.get('handoff')
     if (!ticket) throw new Error('缺少跳转票')
-    const target = new URL('/yanwei/', window.location.origin)
+    const path = yanweiHandlePath(handlePath)
+    const target = yanweiTarget(issued, path)
     target.searchParams.set('entry', entry)
     target.searchParams.set('handoff', ticket)
     if (tab) tab.location.replace(target.href)
@@ -108,6 +109,49 @@ export async function openYanweiLaunch(appCode, replace = false) {
     ElMessage.error('无法打开延伟模块，请稍后重试')
     return false
   }
+}
+
+function loopbackHost(hostname) {
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1'
+}
+
+function yanweiHandlePath(handlePath) {
+  if (!handlePath) return '/'
+  let path = String(handlePath).trim()
+  if (!path.startsWith('/')) path = '/' + path
+  if (path.startsWith('//') || path.includes('..')) return '/'
+  return path
+}
+
+/** 本机工作台走签发的延伟口；公网域名走人同域 /yanwei。 */
+function yanweiTarget(issued, path) {
+  const target = loopbackHost(window.location.hostname)
+    ? issued
+    : new URL('/yanwei/', window.location.origin)
+  if (path === '/') {
+    if (!loopbackHost(window.location.hostname)) target.pathname = '/yanwei/'
+    return target
+  }
+  const raw = target.pathname.replace(/\/+$/, '')
+  const root = raw.endsWith('/yanwei') ? '/yanwei' : ''
+  target.pathname = root + path
+  return target
+}
+
+/** 工作台待办「处理」：有模块编码就签发跳转；本页路径仍走路由。 */
+export async function openTodoHandle(row, push) {
+  if (!row?.handlePath) {
+    ElMessage.info('处理页尚未接入')
+    return false
+  }
+  if (row.appCode && YANWEI_CODES.has(row.appCode)) {
+    return openYanweiLaunch(row.appCode, false, row.handlePath)
+  }
+  if (typeof push === 'function' && row.handlePath.startsWith('/') && !row.handlePath.startsWith('//')) {
+    push(row.handlePath)
+    return true
+  }
+  return openHref(row.handlePath, false)
 }
 
 export async function openWorkbenchApp(app, replace = false) {

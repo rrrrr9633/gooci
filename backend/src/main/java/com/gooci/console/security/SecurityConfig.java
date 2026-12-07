@@ -53,6 +53,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login", "/api/auth/sms", "/api/auth/register", "/api/site/meta").permitAll()
                         .requestMatchers("/api/ops/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/cloud-launch/redeem", "/api/cloud-launch/access").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/hub/notice/**").permitAll()
                         .requestMatchers("/ext/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())

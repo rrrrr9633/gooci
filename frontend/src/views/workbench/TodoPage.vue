@@ -40,8 +40,8 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
 import http from '../../api/http'
+import { openTodoHandle } from '../../api/moduleLaunch'
 import OrgPager from '../../components/OrgPager.vue'
 
 const empty = { total: 0, pageNo: 1, pageSize: 10, records: [] }
@@ -61,11 +61,7 @@ function openRow(row) {
 }
 
 function handle(row) {
-  if (!row?.handlePath) {
-    ElMessage.info('处理页尚未接入')
-    return
-  }
-  router.push(row.handlePath)
+  void openTodoHandle(row, (path) => router.push(path))
 }
 
 onMounted(load)

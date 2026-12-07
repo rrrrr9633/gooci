@@ -30,7 +30,7 @@ import java.util.Set;
 
 /**
  * @ClassName InboxServiceImpl
- * @Description 站内信筛选、已读、删除。不自动写入
+ * @Description 站内信筛选、已读、删除。写入走 /api/hub/notice
  * @author GooCi
  * @date 2026-03-26
  */

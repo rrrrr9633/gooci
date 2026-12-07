@@ -23,6 +23,7 @@ tags:
   - name: biz
   - name: ops
   - name: todo
+  - name: hub
 paths:
   /api/site/meta:
     get:
@@ -1324,7 +1325,7 @@ paths:
   /api/console/todo:
     get:
       tags: [todo]
-      summary: 待办任务列表（原理未定，当前为空）
+      summary: 待办任务列表。写入由子系统上报
       operationId: getTodo
       security:
         - bearerAuth: []
@@ -1342,10 +1343,97 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResultTodoSlice"
+  /api/hub/notice/todo:
+    post:
+      tags: [hub]
+      summary: 子系统上报待办
+      operationId: hubTodo
+      security: []
+      parameters:
+        - in: header
+          name: X-Gooci-Hub-Secret
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [appCode, sourceId, content]
+              properties:
+                appCode: { type: string }
+                sourceId: { type: string }
+                enterId: { type: string }
+                bizLine: { type: string }
+                taskType: { type: string }
+                content: { type: string }
+                senderName: { type: string }
+                senderUid: { type: string }
+                handlePath: { type: string }
+                toUserIds: { type: array, items: { type: string } }
+                toGranted: { type: boolean }
+      responses:
+        "200":
+          description: HubNoticeView
+  /api/hub/notice/todo/done:
+    post:
+      tags: [hub]
+      summary: 子系统办结待办
+      operationId: hubTodoDone
+      security: []
+      parameters:
+        - in: header
+          name: X-Gooci-Hub-Secret
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [appCode, sourceId]
+              properties:
+                appCode: { type: string }
+                sourceId: { type: string }
+      responses:
+        "200":
+          description: HubNoticeView
+  /api/hub/notice/inbox:
+    post:
+      tags: [hub]
+      summary: 子系统写站内信
+      operationId: hubInbox
+      security: []
+      parameters:
+        - in: header
+          name: X-Gooci-Hub-Secret
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [appCode, content]
+              properties:
+                appCode: { type: string }
+                sourceId: { type: string }
+                enterId: { type: string }
+                content: { type: string }
+                publisher: { type: string }
+                senderUid: { type: string }
+                toUserIds: { type: array, items: { type: string } }
+                toGranted: { type: boolean }
+      responses:
+        "200":
+          description: HubNoticeView
   /api/console/inbox:
     get:
       tags: [inbox]
-      summary: 站内信列表。与工作台消息动态同源，无自动推送
+      summary: 站内信列表。与工作台消息动态同源
       operationId: getInbox
       security:
         - bearerAuth: []

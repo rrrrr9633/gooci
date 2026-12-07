@@ -5,7 +5,7 @@ import com.gooci.console.web.dto.TodoItemView;
 
 /**
  * @ClassName TodoService
- * @Description 待办任务。原理未定，只提供当前用户列表
+ * @Description 待办任务。人只读列表，写入由子系统上报
  * @author GooCi
  * @date 2026-03-26
  */

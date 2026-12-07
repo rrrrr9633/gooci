@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * @ClassName InboxController
- * @Description 站内信。与工作台消息动态同源，无自动推送
+ * @Description 站内信。与工作台消息动态同源，写入走 /api/hub/notice
  * @author GooCi
  * @date 2026-03-26
  */

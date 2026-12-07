@@ -34,7 +34,7 @@
         <el-table-column prop="senderName" label="发送者" />
         <el-table-column label="操作" width="90">
           <template #default="{ row }">
-            <button v-if="row.handlePath" class="org-link" type="button" @click="router.push(row.handlePath)">处理</button>
+            <button v-if="row.handlePath" class="org-link" type="button" @click="handleTodo(row)">处理</button>
           </template>
         </el-table-column>
       </el-table>
@@ -46,7 +46,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import http from '../../api/http'
-import { AI_CODES, openWorkbenchApp } from '../../api/moduleLaunch'
+import { AI_CODES, openTodoHandle, openWorkbenchApp } from '../../api/moduleLaunch'
 import AppMark from '../../components/AppMark.vue'
 
 const router = useRouter()
@@ -58,6 +58,10 @@ const aiApps = computed(() => apps.value.filter((app) => AI_CODES.has(app.appCod
 
 function openApp(app) {
   void openWorkbenchApp(app)
+}
+
+function handleTodo(row) {
+  void openTodoHandle(row, (path) => router.push(path))
 }
 
 onMounted(async () => {

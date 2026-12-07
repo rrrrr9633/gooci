@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * @ClassName InboxService
- * @Description 站内信。不做小程序自动推送
+ * @Description 站内信。写入走子系统上报，人用页已读/删除
  * @author GooCi
  * @date 2026-03-26
  */

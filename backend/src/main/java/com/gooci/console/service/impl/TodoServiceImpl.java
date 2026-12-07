@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * @ClassName TodoServiceImpl
- * @Description 待办列表。无工作流，不造任务
+ * @Description 待办列表。人只读；写入走 /api/hub/notice
  * @author GooCi
  * @date 2026-03-26
  */
@@ -63,6 +63,7 @@ public class TodoServiceImpl implements TodoService {
     private TodoItemView toView(TodoRecord row) {
         TodoItemView view = new TodoItemView();
         view.setId(row.getId());
+        view.setAppCode(nz(row.getAppCode()));
         view.setBizLine(nz(row.getBizLine()));
         view.setTaskType(nz(row.getTaskType()));
         view.setContent(nz(row.getContent()));

@@ -8,7 +8,7 @@ import lombok.Setter;
 
 /**
  * @ClassName TodoRecord
- * @Description 待办任务条目。业务原理未定，当前只存列表字段
+ * @Description 待办任务条目。子系统按 appCode+sourceId 上报，工作台只给人看和跳转
  * @author GooCi
  * @date 2026-03-26
  */
@@ -16,6 +16,12 @@ import lombok.Setter;
 @Setter
 @TableName("TM_TODO")
 public class TodoRecord extends BaseEntity {
+
+    @TableField("APP_CODE")
+    private String appCode;
+
+    @TableField("SOURCE_ID")
+    private String sourceId;
 
     @TableField("BIZ_LINE")
     private String bizLine;
